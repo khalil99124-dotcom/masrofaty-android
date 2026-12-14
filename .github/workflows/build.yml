@@ -1,0 +1,40 @@
+
+name: Build Masrofaty Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project files
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract Android project
+        run: |
+          unzip -q masrofaty_kotlin_starter.zip -d extracted
+
+      - name: Build APK
+        working-directory: extracted/masrofaty_kotlin
+        run: |
+          gradle :app:assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: masrofaty-family-apk
+          path: extracted/masrofaty_kotlin/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
